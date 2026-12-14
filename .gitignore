@@ -7,9 +7,8 @@
 #   state/ 는 로컬 실행 흔적이라 공유할 이유가 없다.
 .wrangler/
 
-# 설치된 에이전트 스킬 (17MB, 실행 파일 포함)
-#   각자 PC 에서 다시 설치하면 된다.
-.claude/
+# Claude Code 개인 설정은 올리지 않음(스킬·에이전트는 저장소에 함께 둠)
+.claude/settings.local.json
 
 node_modules/
 
@@ -22,3 +21,7 @@ DM영업/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Impeccable 엔진(플랫폼별 바이너리): 처음 쓸 때 내려받으므로 저장소에 넣지 않음
+.claude/skills/impeccable/scripts/bin/
+.impeccable/
