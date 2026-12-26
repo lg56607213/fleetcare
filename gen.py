@@ -1629,6 +1629,38 @@ EXTRA_HEAD = {
                   '\n<script src="/js/quote.js" defer></script>',
 }
 
+def json_ld(fname, desc):
+    """검색엔진용 회사 정보. 홈, 서비스, 화물·특장 쪽에는 하는 일을 더한다.
+    자주 묻는 질문은 관리자 화면에서 문구를 고칠 수 있어 화면과 어긋날 수 있으므로 넣지 않는다."""
+    org = {
+        "@type": "Organization", "@id": SITE + "/#org",
+        "name": "플릿케어", "alternateName": "FleetCare",
+        "legalName": "주식회사 제이디엔드", "url": SITE + "/",
+        "logo": SITE + "/assets/og-image.png",
+        "telephone": "+82-2-6925-0516", "email": MAIL, "taxID": "766-86-02631",
+        "address": {"@type": "PostalAddress", "addressCountry": "KR",
+                    "addressRegion": "서울특별시", "addressLocality": "영등포구",
+                    "streetAddress": "여의대방로 379, 605호"},
+    }
+    graph = [org]
+    if fname == "index.html":
+        graph.append({"@type": "WebSite", "@id": SITE + "/#site", "name": "플릿케어",
+                      "url": SITE + "/", "inLanguage": "ko-KR", "publisher": {"@id": SITE + "/#org"}})
+    service = {
+        "index.html": "법인 차량 도입과 관리 대행",
+        "service.html": "법인 렌트·리스·할부 비교와 현장관리",
+        "truck.html": "화물차 외주장착 승인 대행과 특장 리스",
+        "care.html": "운용리스 보험 관리와 만기 손익 분석",
+    }.get(fname)
+    if service:
+        graph.append({"@type": "Service", "name": service, "serviceType": service,
+                      "description": desc, "url": SITE + "/" + slug(fname),
+                      "provider": {"@id": SITE + "/#org"},
+                      "areaServed": {"@type": "Country", "name": "대한민국"}})
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+    return '\n<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>"
+
+
 PAGE_TITLES = {
     "index.html": "홈",
     "about.html": "회사소개",
@@ -1657,7 +1689,8 @@ page_blocks = []
 for fname, title, desc, active, _body, cls in PAGES:
     body = faq_body() if fname == "faq.html" else BODIES[fname]
 
-    html = head(title, desc, fname, cls, EXTRA_HEAD.get(fname, "")) + header(active) + \
+    html = head(title, desc, fname, cls,
+                EXTRA_HEAD.get(fname, "") + json_ld(fname, desc)) + header(active) + \
         '\n<main id="main">\n' + body + '\n</main>\n' + footer()
 
     html = re.sub(r'href="/([a-z]+)\.html(#[^"]*)?"',
